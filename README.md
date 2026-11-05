@@ -21,6 +21,13 @@ The validated default is `split=5`: group A executes concept lengths
 run sequentially on one GPU and share one model instance. See
 [design](docs/design.md) and [validation](docs/validation.md) for exact scope.
 
+An opt-in [CUDA Graphs candidate](docs/cuda-graphs.md) now captures cached
+transformer stacks per (B, CFG, level), with a separate prefill graph and static
+buffers allocated during activation. Its implementation and ncminfra adapter
+live in this repository; ncminfra retains measurement and the unchanged
+exact-output quality gate. This candidate has not been tested or benchmarked.
+The historical validation below applies to the existing grouped executor.
+
 ## Validation and benchmark history
 
 All results below use upstream NCM commit
@@ -87,9 +94,11 @@ environments are intentionally excluded from Git.
 
 ## Roadmap
 
-The following items are planned work, not implemented features or measured
-benefits. Each optimization must preserve the validated output contract and be
-evaluated separately before combinations are reported.
+The table distinguishes the new unvalidated CUDA Graphs candidate from planned
+work. Graphs are the primary optimization for the small-batch launch floor;
+no performance benefit has been measured. Each optimization must preserve the
+validated output contract and be evaluated separately before combinations are
+reported.
 
 | Stage | Planned feature | Required validation |
 | --- | --- | --- |
@@ -97,7 +106,7 @@ evaluated separately before combinations are reported.
 | R2 | Real A/B workers on separate GPUs with serialized handoff state | Exact codes/IDs/text after transfer, model/config identity, RNG continuity, cancellation and delayed/duplicate message handling |
 | R3 | Level-aware continuous batching | Request isolation under insert/finish/cancel/reorder, batch-shape quality parity, queue fairness and capacity limits |
 | R4 | Dynamic split and A:B resource allocation | Cost model trained on validation traces, split selected without using the final test trace, equal-resource comparison |
-| R5 | CUDA Graphs and launch-overhead reduction for short levels | Graph-safe buffers and RNG, unsupported-shape fallback, end-to-end gain beyond measurement noise |
+| R5 | CUDA Graphs candidate implemented; target-machine validation pending | Static buffers, unchanged sampling/RNG and exact quality, all dynamic serving batch sizes, teardown memory, end-to-end gain beyond measurement noise |
 | R6 | Long-level attention and matrix-compute optimization | Independent numerical oracle, real model shapes/dtypes, kernel and end-to-end ablations |
 | R7 | Prompt-state reuse and cache placement | Complete cache key, reference counts, eviction, true workload hit rate, capacity and tail-latency impact |
 | R8 | Production lifecycle controls | Deadlines, admission control, bounded queues, failure recovery, observability, and leak tests |
