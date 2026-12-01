@@ -12,11 +12,23 @@ from .scheduler import TwoGroupScheduler
 
 class NCMServingSystem:
     def __init__(self, runtime, *, split: int = 5, prefix_cache=False, record_trace=True,
-                 move_prefix_kv=False):
+                 move_prefix_kv=False, stack_options=None):
         self.runtime = runtime
         self.executor = NCMLevelExecutor(runtime, split=split, prefix_cache=prefix_cache,
-                                         record_trace=record_trace, move_prefix_kv=move_prefix_kv)
+                                         record_trace=record_trace, move_prefix_kv=move_prefix_kv,
+                                         stack_options=stack_options)
         self.scheduler = TwoGroupScheduler(self.executor)
+        self._closed = False
+
+    def close(self):
+        """Release captured graph pools and the optional fused CUDA module."""
+        # Stage S1/S2 / teardown: retain stack resources while any queued
+        # request could still resume, then release them on the executor device.
+        if self.executor.states:
+            raise RuntimeError("finish or cancel outstanding requests before close")
+        if self.executor.stack_backend:
+            self.executor.stack_backend.close()
+        self._closed = True
 
     def submit_prefixes(
         self,
@@ -26,6 +38,8 @@ class NCMServingSystem:
         cfg: float = 0.0,
         request_id: str | None = None,
     ) -> str:
+        if self._closed:
+            raise RuntimeError("serving system is closed")
         request_id = request_id or uuid4().hex
         self.scheduler.submit(request_id, prefixes, seed=seed, cfg=cfg)
         return request_id

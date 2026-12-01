@@ -65,7 +65,7 @@ class NCMLevelExecutor:
     """
 
     def __init__(self, runtime: Any, split: int = 5, *, prefix_cache=False, record_trace=True,
-                 move_prefix_kv=False):
+                 move_prefix_kv=False, stack_options=None):
         self.runtime = runtime
         self.net = runtime.net
         self.vq = runtime.tokenizer.vqvae.vq
@@ -93,6 +93,14 @@ class NCMLevelExecutor:
         self.record_trace = record_trace
         if prefix_cache:
             kv.validate_blocks(net)
+        self.stack_backend = None
+        if stack_options is not None:
+            # Stage S1/S2 / stack selection: capture named CUDA shapes before
+            # submitting requests; uncaptured shapes use the eager stack.
+            from .stack import StackBackend
+            if not prefix_cache:
+                raise ValueError("stack options require prefix_cache=True")
+            self.stack_backend = StackBackend(net, stack_options)
         self.split = split
         self.model_id = self._model_fingerprint()
         self.states: dict[str, LevelState] = {}
@@ -216,7 +224,9 @@ class NCMLevelExecutor:
                     + state.pad_bias
                 )
                 rope = (net.rope_cos_gen_0, net.rope_sin_gen_0)
-                if self.prefix_cache:
+                if self.stack_backend:
+                    hidden, state.prefix_kv = self.stack_backend.prefill(state)
+                elif self.prefix_cache:
                     hidden, state.prefix_kv = kv.prefill(net, hidden, state.pad_bias)
                 else:
                     for block in net.transformer.blocks:
@@ -236,7 +246,9 @@ class NCMLevelExecutor:
                 inputs = net.transformer.wte(inputs) + state.level_embedding[
                     :, offset : offset + self.levels[level], :
                 ]
-                if self.prefix_cache:
+                if self.stack_backend:
+                    logits = self.stack_backend.target(state, inputs, level - 1)
+                elif self.prefix_cache:
                     logits = kv.target_logits(net, inputs, state.prefix_kv, state.pad_bias, level - 1)
                 else:
                     logits = net._decode_level_logits(

@@ -18,6 +18,10 @@ def main() -> None:
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--split", type=int, default=5)
     parser.add_argument("--prefix-cache", action="store_true")
+    # Stage S1/S2 / optional stack selection for this prompt batch and CFG.
+    parser.add_argument("--cuda-graph", action="store_true", help="Capture this batch shape before inference")
+    parser.add_argument("--fixed-kv", action="store_true", help="Reserve target KV after the prefix")
+    parser.add_argument("--fused-qk", action="store_true", help="Use fused CUDA RMSNorm and RoPE")
     # S3 / local handoff: opt in to transferring ownership of immutable KV.
     parser.add_argument("--move-prefix-kv", action="store_true")
     parser.add_argument("--seed", type=int, default=20261023)
@@ -29,8 +33,13 @@ def main() -> None:
         args.tokenizer_dir,
         device=args.device,
     )
-    serving = NCMServingSystem(runtime, split=args.split, prefix_cache=args.prefix_cache,
-                               move_prefix_kv=args.move_prefix_kv)
+    options = None
+    if args.cuda_graph or args.fixed_kv or args.fused_qk:
+        from .stack import StackOptions
+        shapes = ((len(args.prompt), args.cfg),) if args.cuda_graph else ()
+        options = StackOptions(graph_shapes=shapes, fixed_kv=args.fixed_kv, fused_qk=args.fused_qk)
+    serving = NCMServingSystem(runtime, split=args.split, prefix_cache=args.prefix_cache or bool(options),
+                               move_prefix_kv=args.move_prefix_kv, stack_options=options)
     result = serving.generate_text(args.prompt, seed=args.seed, cfg=args.cfg)
     print(json.dumps({"texts": result["texts"], "token_ids": result["token_ids"].tolist()}))
 
