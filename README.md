@@ -122,9 +122,9 @@ environments are intentionally excluded from Git.
 
 ## Roadmap
 
-The following items are planned work, not implemented features or measured
-benefits. Each optimization must preserve the validated output contract and be
-evaluated separately before combinations are reported.
+The following table records the original roadmap. Current implementations and
+short-run measurements for R2, R3, R5 and R6 are in the
+[S0–S4 and M0/M1 guide](docs/stage-benchmarks.md).
 
 | Stage | Planned feature | Required validation |
 | --- | --- | --- |
@@ -139,8 +139,8 @@ evaluated separately before combinations are reported.
 
 ### Benchmark suite and remaining work
 
-B01 and B03 have an initial completed F01 matrix above. The other benchmarks,
-and extensions beyond the stated F01 workload, remain planned.
+B01 and B03 have an initial completed F01 matrix above. The stage guide
+lists the subsequent offline, online and two-device benchmark entry points.
 
 | ID | Benchmark | Baseline and workload | Primary outputs |
 | --- | --- | --- | --- |
@@ -224,6 +224,8 @@ The GPU boundary validator in `scripts/validate_wmt14.py` compares this serving
 executor with the upstream `net.generate` path. It is a correctness check, not a
 performance benchmark.
 
-The current release is a single-device serving core with exact-output validation
-and the measured F01 gains above. Multi-GPU transport, dynamic batching, and
-online SLO behavior remain future work.
+The S0–S4 experiments add opt-in CUDA Graphs, fused Q/K normalization and RoPE,
+fixed KV buffers, same-device KV ownership transfer and level batching. M0/M1
+add a two-device benchmark comparing two independent replicas, a level-0
+boundary and an early/late split. See the [experiment guide](docs/stage-benchmarks.md)
+for stage-specific commands, timing boundaries and measured results.

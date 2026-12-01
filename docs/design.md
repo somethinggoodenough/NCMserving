@@ -19,7 +19,9 @@ Padding keys remain masked; target positions restart at zero for every level.
 Target K/V are temporary and never appended to the persistent prefix cache.
 The cache lives in request state, never in the shared attention module.
 
-Handoff clones the cache and clears the old state's reference. Completion,
+Handoff normally clones the cache. With `move_prefix_kv=True`, group B takes
+ownership of the same storage. Both paths invalidate the old state, clear its
+cache reference and isolate mutable latent, codes and RNG state. Completion,
 cancellation, and execution errors release the owned cache; terminal scheduler
 records clear their state. Caller-retained tensors and CUDA allocator reserved
 memory are separate from active request cache. The cache path supports the
@@ -27,7 +29,7 @@ pinned FP32 MHA ordinary residual-block configuration and rejects unsupported
 block variants. Its default is off. See [F01 proposal](../reports/proposals/F01-v1.md)
 for the numerical and quality acceptance contract.
 
-The current scheduler runs on one device and keeps a fixed batch per request.
+The synchronous two-group scheduler runs on one device and keeps a fixed batch per request.
 It prioritizes the long queue to release transferred state. The split is
 configurable; `split=5` maps WMT14 levels `[1,4,8,14,20]` to A and
 `[26,32,40,48,56,64]` to B. That default is validated for correctness but has
@@ -37,5 +39,14 @@ The NCM adapter requires an external checkout at upstream commit
 `c70274273f489abc73832b2b98584a8483b6b203`. This repository does not vendor
 upstream NCM, model weights, tokenizer data, or evaluation datasets.
 
-Real multi-GPU workers, transport serialization, dynamic batching, admission
-control, CUDA Graph capture, and online SLO scheduling remain future work.
+For online serving, `LevelBatchServer` admits individual CPU prefixes. One
+event loop advances either whole batches or one concept level per dispatch.
+Rows retain their own sampling state when a batch changes membership.
+CUDA Graph captures and optional FP32 attention variants are implemented in
+[`stack.py`](../src/ncm_serving/stack.py).
+
+The [two-GPU benchmark](../benchmarks/multi_gpu.py) loads a replica on each
+device. It compares independent replicas with two serial stage workers and a
+bounded queue of boundary packets. At a fixed split, worker B can copy KV and
+latent or rebuild them from the prompt and sampled codes. See the
+[stage plan](serving-optimization-plan.md) for the comparison criteria.
