@@ -126,6 +126,7 @@ class PrefixCacheTests(unittest.TestCase):
             ex.cancel(s)
             self.assertIsNone(s.prefix_kv)
         self.assertFalse(ex.states)
+
         for stage in ('short','handoff','long'):
             s=ex.submit(stage,p,seed=1)
             if stage != 'short': ex.short_group(s)
@@ -144,6 +145,38 @@ class PrefixCacheTests(unittest.TestCase):
         self.assertIs(rec.status,RequestStatus.FAILED)
         self.assertIsNone(rec.state)
         self.assertFalse(ex.states)
+
+    def test_move_cache_ownership_reuse_and_failure(self):
+        # S3 / ownership: stale handles cannot rerun, including after ID reuse.
+        rt = toy()
+        rt.cfg.generation.top_k = 5
+        ex = NCMLevelExecutor(rt, 1, prefix_cache=True, move_prefix_kv=True)
+        prefix = torch.tensor([[3, 2, 0, 0, 0]])
+        for action in ("finish", "cancel", "fail"):
+            old = ex.submit("r", prefix, seed=27, cfg=1.)
+            ex.short_group(old)
+            cache = old.prefix_kv
+            new = ex.handoff(old)
+            self.assertIs(new.prefix_kv, cache)
+            self.assertIsNone(old.prefix_kv)
+            self.assertNotEqual(new.latent.data_ptr(), old.latent.data_ptr())
+            with self.assertRaisesRegex(ValueError, "stale"):
+                ex.long_group(old)
+            with self.assertRaisesRegex(ValueError, "handoff"):
+                ex.handoff(new)
+            if action == "finish":
+                actual = ex.long_group(new)
+                expected = reference(rt, prefix, 1., 27)
+                for key in ("codes","token_ids"):
+                    self.assertTrue(torch.equal(actual[key], expected[key]))
+            elif action == "cancel":
+                ex.cancel(new)
+            else:
+                with patch.object(rt.net, "_sample_level_raw", side_effect=RuntimeError("sample")):
+                    with self.assertRaisesRegex(RuntimeError, "sample"):
+                        ex.long_group(new)
+            self.assertIsNone(new.prefix_kv)
+            self.assertFalse(ex.states)
 
     def test_unsupported_and_foreign_state(self):
         rt=toy()

@@ -45,11 +45,15 @@ class LevelState:
     device_rng: torch.Tensor | None
     status: str = "active"
     prefix_kv: tuple | None = None
+    handed_off: bool = False
 
-    def snapshot(self) -> "LevelState":
+    def snapshot(self, *, move_prefix_kv: bool = False) -> "LevelState":
         """Create an ownership-independent logical handoff snapshot."""
 
-        return copy.deepcopy(self)
+        # S3 / same-device A→B: hand the cache to its next owner while
+        # isolating mutable codes, latent and RNG from the stale state.
+        memo = {id(self.prefix_kv): self.prefix_kv} if move_prefix_kv else {}
+        return copy.deepcopy(self, memo)
 
 
 class NCMLevelExecutor:
@@ -60,7 +64,8 @@ class NCMLevelExecutor:
     claim multi-GPU transport, dynamic batching, or concurrent thread safety.
     """
 
-    def __init__(self, runtime: Any, split: int = 5, *, prefix_cache=False, record_trace=True):
+    def __init__(self, runtime: Any, split: int = 5, *, prefix_cache=False, record_trace=True,
+                 move_prefix_kv=False):
         self.runtime = runtime
         self.net = runtime.net
         self.vq = runtime.tokenizer.vqvae.vq
@@ -84,6 +89,7 @@ class NCMLevelExecutor:
             raise ValueError("models must be in eval mode")
         self.device = next(net.parameters()).device
         self.prefix_cache = prefix_cache
+        self.move_prefix_kv = move_prefix_kv
         self.record_trace = record_trace
         if prefix_cache:
             kv.validate_blocks(net)
@@ -276,12 +282,16 @@ class NCMLevelExecutor:
             self._step(state, "A")
         return state
 
-    @release_on_error
     def handoff(self, state: LevelState) -> LevelState:
         self._validate(state)
-        if state.next_level != self.split:
+        if state.handed_off or state.next_level != self.split:
             raise ValueError("handoff must occur at configured split")
-        snapshot = state.snapshot()
+        try:
+            snapshot = state.snapshot(move_prefix_kv=self.move_prefix_kv)
+        except BaseException:
+            self.abort(state)
+            raise
+        snapshot.handed_off = True
         state.status = "transferred"
         state.prefix_kv = None
         self.states[state.request_id] = snapshot

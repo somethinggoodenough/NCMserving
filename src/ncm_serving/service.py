@@ -11,10 +11,11 @@ from .scheduler import TwoGroupScheduler
 
 
 class NCMServingSystem:
-    def __init__(self, runtime, *, split: int = 5, prefix_cache=False, record_trace=True):
+    def __init__(self, runtime, *, split: int = 5, prefix_cache=False, record_trace=True,
+                 move_prefix_kv=False):
         self.runtime = runtime
         self.executor = NCMLevelExecutor(runtime, split=split, prefix_cache=prefix_cache,
-                                         record_trace=record_trace)
+                                         record_trace=record_trace, move_prefix_kv=move_prefix_kv)
         self.scheduler = TwoGroupScheduler(self.executor)
 
     def submit_prefixes(
