@@ -2,6 +2,8 @@
 
 本轮代码使用 WMT14 的 11 个 concept level，按 FP32、TF32 off 运行。每条输入有 313 个 concept codes 和 64 个最终 IDs。RTX 4060 的短测用于筛选候选，正式长跑由另一台 GPU 主机执行。
 
+各项优化省下的成本、逐层调度的退化原因，以及目标 GPU 上的长测判据，见[优化复盘](../reports/results/optimization-analysis.md)。
+
 | Stage | 实验改变的部分 | 核对方法 |
 |---|---|---|
 | S0 | 单卡 eager 和 F01 单次 prefill，另建整请求动态组批基线 | 预分词 CPU 输入到 CPU 最终 IDs 的时间、逐 level profile、固定到达轨迹 |
