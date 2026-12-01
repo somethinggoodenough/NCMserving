@@ -1,0 +1,34 @@
+{
+  "activities": [
+    "CPU"
+  ],
+  "rows": [
+    {
+      "cuda_launch_calls": 0,
+      "launch_cpu_us": 0,
+      "status": "NO_KERNEL_EVENTS",
+      "variant": "single",
+      "batch": 1,
+      "cfg": 0,
+      "requests": 1
+    },
+    {
+      "cuda_launch_calls": 0,
+      "launch_cpu_us": 0,
+      "status": "NO_KERNEL_EVENTS",
+      "variant": "graph_single",
+      "batch": 1,
+      "cfg": 0,
+      "requests": 1
+    },
+    {
+      "cuda_launch_calls": 0,
+      "launch_cpu_us": 0,
+      "status": "NO_KERNEL_EVENTS",
+      "variant": "graph_fused_qk",
+      "batch": 1,
+      "cfg": 0,
+      "requests": 1
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "batch": 1,
+  "cfg": 0,
+  "warmups": 3,
+  "requests_per_variant": 1,
+  "nsys": "NVIDIA Nsight Systems version 2026.6.1.218-266139266636v0",
+  "rows": [
+    {
+      "variant": "single",
+      "kernel_events": 5460,
+      "memop_events": 459,
+      "span_ms": 165.232965,
+      "kernel_ms": 37.934732,
+      "memop_ms": 0.509119,
+      "idle_gap_ms": 126.789114,
+      "launch_api_calls": 5460,
+      "launch_cpu_ms": 37.718481
+    },
+    {
+      "variant": "graph_single",
+      "kernel_events": 5482,
+      "memop_events": 544,
+      "span_ms": 41.910592,
+      "kernel_ms": 36.960679,
+      "memop_ms": 0.622557,
+      "idle_gap_ms": 4.327356,
+      "launch_api_calls": 734,
+      "launch_cpu_ms": 14.74149
+    },
+    {
+      "variant": "graph_fused_qk",
+      "kernel_events": 2698,
+      "memop_events": 544,
+      "span_ms": 37.778764,
+      "kernel_ms": 33.145822,
+      "memop_ms": 0.60912,
+      "idle_gap_ms": 4.023822,
+      "launch_api_calls": 734,
+      "launch_cpu_ms": 9.288865
+    }
+  ]
+}
