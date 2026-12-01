@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import hashlib
+from contextlib import contextmanager
 from dataclasses import dataclass
 from functools import wraps
 from typing import Any
@@ -116,8 +117,25 @@ class NCMLevelExecutor:
                 digest.update(tensor.detach().cpu().contiguous().numpy().tobytes())
         return digest.hexdigest()
 
-    def _devices(self) -> list[int]:
-        return [self.device.index or 0] if self.device.type == "cuda" else []
+    @contextmanager
+    def _request_rng(self, state):
+        # M0/M1 / worker isolation: eval sampling on CUDA uses only the local
+        # device generator. Swapping the process-wide CPU RNG here would race
+        # with the other GPU's worker. Each device has a single executor thread.
+        if self.device.type == "cuda":
+            generator = torch.cuda.default_generators[self.device.index or 0]
+            previous = generator.get_state()
+            try:
+                generator.set_state(state.device_rng)
+                yield
+                state.device_rng = generator.get_state()
+            finally:
+                generator.set_state(previous)
+        else:
+            with torch.random.fork_rng(devices=[]):
+                torch.set_rng_state(state.cpu_rng)
+                yield
+                state.cpu_rng = torch.get_rng_state()
 
     @torch.no_grad()
     def submit(
@@ -164,16 +182,11 @@ class NCMLevelExecutor:
                 device=self.device,
             )
 
-        with torch.random.fork_rng(devices=self._devices()):
-            torch.random.default_generator.manual_seed(seed)
-            if self.device.type == "cuda":
-                torch.cuda.default_generators[self.device.index or 0].manual_seed(seed)
-            cpu_rng = torch.get_rng_state().clone()
-            device_rng = (
-                torch.cuda.get_rng_state(self.device).clone()
-                if self.device.type == "cuda"
-                else None
-            )
+        # M0/M1 / admission: seed private generators without touching another
+        # request's ambient CPU or CUDA state.
+        cpu_rng = torch.Generator().manual_seed(seed).get_state()
+        device_rng = (torch.Generator(device=self.device).manual_seed(seed).get_state()
+                      if self.device.type == "cuda" else None)
 
         state = LevelState(
             request_id=request_id,
@@ -211,10 +224,7 @@ class NCMLevelExecutor:
         self._validate(state)
         net, level = self.net, state.next_level
         generation = self.runtime.cfg.generation
-        with torch.random.fork_rng(devices=self._devices()):
-            torch.set_rng_state(state.cpu_rng)
-            if state.device_rng is not None:
-                torch.cuda.set_rng_state(state.device_rng, self.device)
+        with self._request_rng(state):
             if level == 0:
                 hidden = state.prefix
                 mask = (
@@ -269,9 +279,6 @@ class NCMLevelExecutor:
             if state.cfg > 0:
                 code = torch.cat([code, code], dim=0)
             state.codes.append(code.detach().clone())
-            state.cpu_rng = torch.get_rng_state().clone()
-            if self.device.type == "cuda":
-                state.device_rng = torch.cuda.get_rng_state(self.device).clone()
 
         state.next_level += 1
         if self.record_trace:
