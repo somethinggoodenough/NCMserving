@@ -1,0 +1,352 @@
+{
+  "device": "cpu",
+  "torch": "2.6.0+cu118",
+  "upstream": "c70274273f489abc73832b2b98584a8483b6b203",
+  "model": "a0aac3c374e55c5af05b7c86ebb885cad5363d9828f94ff0d874d1c3ce9d4b73",
+  "seed": 20261023,
+  "prefix_cache": true,
+  "rows": [
+    {
+      "split": 1,
+      "batch": 1,
+      "cfg": 0,
+      "mode": "transfer",
+      "fields_bytes": {
+        "tokens": 768,
+        "codes": 8,
+        "cpu_rng": 5056,
+        "kv": 7077888,
+        "metadata_json": 147
+      },
+      "inter_gpu_tensor_bytes": 7077896
+    },
+    {
+      "split": 1,
+      "batch": 1,
+      "cfg": 0,
+      "mode": "rebuild",
+      "fields_bytes": {
+        "tokens": 768,
+        "codes": 8,
+        "cpu_rng": 5056,
+        "kv": 0,
+        "metadata_json": 146
+      },
+      "inter_gpu_tensor_bytes": 8
+    },
+    {
+      "split": 1,
+      "batch": 1,
+      "cfg": 1,
+      "mode": "transfer",
+      "fields_bytes": {
+        "tokens": 768,
+        "codes": 8,
+        "cpu_rng": 5056,
+        "kv": 14155776,
+        "metadata_json": 147
+      },
+      "inter_gpu_tensor_bytes": 14155784
+    },
+    {
+      "split": 1,
+      "batch": 1,
+      "cfg": 1,
+      "mode": "rebuild",
+      "fields_bytes": {
+        "tokens": 768,
+        "codes": 8,
+        "cpu_rng": 5056,
+        "kv": 0,
+        "metadata_json": 146
+      },
+      "inter_gpu_tensor_bytes": 8
+    },
+    {
+      "split": 1,
+      "batch": 4,
+      "cfg": 0,
+      "mode": "transfer",
+      "fields_bytes": {
+        "tokens": 3072,
+        "codes": 32,
+        "cpu_rng": 5056,
+        "kv": 28311552,
+        "metadata_json": 147
+      },
+      "inter_gpu_tensor_bytes": 28311584
+    },
+    {
+      "split": 1,
+      "batch": 4,
+      "cfg": 0,
+      "mode": "rebuild",
+      "fields_bytes": {
+        "tokens": 3072,
+        "codes": 32,
+        "cpu_rng": 5056,
+        "kv": 0,
+        "metadata_json": 146
+      },
+      "inter_gpu_tensor_bytes": 32
+    },
+    {
+      "split": 1,
+      "batch": 4,
+      "cfg": 1,
+      "mode": "transfer",
+      "fields_bytes": {
+        "tokens": 3072,
+        "codes": 32,
+        "cpu_rng": 5056,
+        "kv": 56623104,
+        "metadata_json": 147
+      },
+      "inter_gpu_tensor_bytes": 56623136
+    },
+    {
+      "split": 1,
+      "batch": 4,
+      "cfg": 1,
+      "mode": "rebuild",
+      "fields_bytes": {
+        "tokens": 3072,
+        "codes": 32,
+        "cpu_rng": 5056,
+        "kv": 0,
+        "metadata_json": 146
+      },
+      "inter_gpu_tensor_bytes": 32
+    },
+    {
+      "split": 1,
+      "batch": 8,
+      "cfg": 0,
+      "mode": "transfer",
+      "fields_bytes": {
+        "tokens": 6144,
+        "codes": 64,
+        "cpu_rng": 5056,
+        "kv": 56623104,
+        "metadata_json": 147
+      },
+      "inter_gpu_tensor_bytes": 56623168
+    },
+    {
+      "split": 1,
+      "batch": 8,
+      "cfg": 0,
+      "mode": "rebuild",
+      "fields_bytes": {
+        "tokens": 6144,
+        "codes": 64,
+        "cpu_rng": 5056,
+        "kv": 0,
+        "metadata_json": 146
+      },
+      "inter_gpu_tensor_bytes": 64
+    },
+    {
+      "split": 1,
+      "batch": 8,
+      "cfg": 1,
+      "mode": "transfer",
+      "fields_bytes": {
+        "tokens": 6144,
+        "codes": 64,
+        "cpu_rng": 5056,
+        "kv": 113246208,
+        "metadata_json": 147
+      },
+      "inter_gpu_tensor_bytes": 113246272
+    },
+    {
+      "split": 1,
+      "batch": 8,
+      "cfg": 1,
+      "mode": "rebuild",
+      "fields_bytes": {
+        "tokens": 6144,
+        "codes": 64,
+        "cpu_rng": 5056,
+        "kv": 0,
+        "metadata_json": 146
+      },
+      "inter_gpu_tensor_bytes": 64
+    },
+    {
+      "split": 5,
+      "batch": 1,
+      "cfg": 0,
+      "mode": "transfer",
+      "fields_bytes": {
+        "tokens": 768,
+        "codes": 376,
+        "cpu_rng": 5056,
+        "latent": 98304,
+        "kv": 7077888,
+        "metadata_json": 147
+      },
+      "inter_gpu_tensor_bytes": 7176568
+    },
+    {
+      "split": 5,
+      "batch": 1,
+      "cfg": 0,
+      "mode": "rebuild",
+      "fields_bytes": {
+        "tokens": 768,
+        "codes": 376,
+        "cpu_rng": 5056,
+        "kv": 0,
+        "metadata_json": 146
+      },
+      "inter_gpu_tensor_bytes": 376
+    },
+    {
+      "split": 5,
+      "batch": 1,
+      "cfg": 1,
+      "mode": "transfer",
+      "fields_bytes": {
+        "tokens": 768,
+        "codes": 376,
+        "cpu_rng": 5056,
+        "latent": 196608,
+        "kv": 14155776,
+        "metadata_json": 147
+      },
+      "inter_gpu_tensor_bytes": 14352760
+    },
+    {
+      "split": 5,
+      "batch": 1,
+      "cfg": 1,
+      "mode": "rebuild",
+      "fields_bytes": {
+        "tokens": 768,
+        "codes": 376,
+        "cpu_rng": 5056,
+        "kv": 0,
+        "metadata_json": 146
+      },
+      "inter_gpu_tensor_bytes": 376
+    },
+    {
+      "split": 5,
+      "batch": 4,
+      "cfg": 0,
+      "mode": "transfer",
+      "fields_bytes": {
+        "tokens": 3072,
+        "codes": 1504,
+        "cpu_rng": 5056,
+        "latent": 393216,
+        "kv": 28311552,
+        "metadata_json": 147
+      },
+      "inter_gpu_tensor_bytes": 28706272
+    },
+    {
+      "split": 5,
+      "batch": 4,
+      "cfg": 0,
+      "mode": "rebuild",
+      "fields_bytes": {
+        "tokens": 3072,
+        "codes": 1504,
+        "cpu_rng": 5056,
+        "kv": 0,
+        "metadata_json": 146
+      },
+      "inter_gpu_tensor_bytes": 1504
+    },
+    {
+      "split": 5,
+      "batch": 4,
+      "cfg": 1,
+      "mode": "transfer",
+      "fields_bytes": {
+        "tokens": 3072,
+        "codes": 1504,
+        "cpu_rng": 5056,
+        "latent": 786432,
+        "kv": 56623104,
+        "metadata_json": 147
+      },
+      "inter_gpu_tensor_bytes": 57411040
+    },
+    {
+      "split": 5,
+      "batch": 4,
+      "cfg": 1,
+      "mode": "rebuild",
+      "fields_bytes": {
+        "tokens": 3072,
+        "codes": 1504,
+        "cpu_rng": 5056,
+        "kv": 0,
+        "metadata_json": 146
+      },
+      "inter_gpu_tensor_bytes": 1504
+    },
+    {
+      "split": 5,
+      "batch": 8,
+      "cfg": 0,
+      "mode": "transfer",
+      "fields_bytes": {
+        "tokens": 6144,
+        "codes": 3008,
+        "cpu_rng": 5056,
+        "latent": 786432,
+        "kv": 56623104,
+        "metadata_json": 147
+      },
+      "inter_gpu_tensor_bytes": 57412544
+    },
+    {
+      "split": 5,
+      "batch": 8,
+      "cfg": 0,
+      "mode": "rebuild",
+      "fields_bytes": {
+        "tokens": 6144,
+        "codes": 3008,
+        "cpu_rng": 5056,
+        "kv": 0,
+        "metadata_json": 146
+      },
+      "inter_gpu_tensor_bytes": 3008
+    },
+    {
+      "split": 5,
+      "batch": 8,
+      "cfg": 1,
+      "mode": "transfer",
+      "fields_bytes": {
+        "tokens": 6144,
+        "codes": 3008,
+        "cpu_rng": 5056,
+        "latent": 1572864,
+        "kv": 113246208,
+        "metadata_json": 147
+      },
+      "inter_gpu_tensor_bytes": 114822080
+    },
+    {
+      "split": 5,
+      "batch": 8,
+      "cfg": 1,
+      "mode": "rebuild",
+      "fields_bytes": {
+        "tokens": 6144,
+        "codes": 3008,
+        "cpu_rng": 5056,
+        "kv": 0,
+        "metadata_json": 146
+      },
+      "inter_gpu_tensor_bytes": 3008
+    }
+  ]
+}
