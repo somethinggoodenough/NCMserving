@@ -219,11 +219,18 @@ class NCMLevelExecutor:
         if state.status != "active":
             raise ValueError("request is not active")
 
+    def _sample_codes(self, state, logits):
+        # S4 / request-local sampling: the level scheduler overrides this hook
+        # to advance each admitted request's RNG independently within a batch.
+        generation = self.runtime.cfg.generation
+        return self.net._sample_level_raw(
+            logits, float(generation.temperature), int(generation.top_k), float(generation.top_p)
+        )
+
     @torch.no_grad()
     def _step(self, state: LevelState, group: str) -> None:
         self._validate(state)
         net, level = self.net, state.next_level
-        generation = self.runtime.cfg.generation
         with self._request_rng(state):
             if level == 0:
                 hidden = state.prefix
@@ -270,12 +277,7 @@ class NCMLevelExecutor:
                     (1.0 + weight) * logits[: state.original_batch]
                     - weight * logits[state.original_batch :]
                 )
-            code = net._sample_level_raw(
-                logits,
-                float(generation.temperature),
-                int(generation.top_k),
-                float(generation.top_p),
-            )
+            code = self._sample_codes(state, logits)
             if state.cfg > 0:
                 code = torch.cat([code, code], dim=0)
             state.codes.append(code.detach().clone())
@@ -324,6 +326,14 @@ class NCMLevelExecutor:
             raise ValueError("long group requires complete short group")
         while state.next_level < len(self.levels):
             self._step(state, "B")
+        return self.finish(state)
+
+    @torch.no_grad()
+    @release_on_error
+    def finish(self, state: LevelState) -> dict[str, torch.Tensor]:
+        # S4 / completion: both schedulers decode immediately after the final level.
+        if state.next_level != len(self.levels):
+            raise ValueError("decode requires every concept level")
         codes = torch.cat(state.codes, dim=1)[: state.original_batch]
         _, levels = self.vq.idx_to_zhats(codes, return_zlevels=True)
         latent = levels[-1].detach().clone()
